@@ -1,4 +1,5 @@
+https://wutgcfojgcxyaksnjmjo.supabase.co/rest/v1/
 window.START_MAX_CONFIG = {
-  url: "SUPABASE_API_URL",
+  url: "https://wutgcfojgcxyaksnjmjo.supabase.co",
   publishableKey: "SUPABASE_PUBLISHABLE_KEY"
-};still stopping key
+};
