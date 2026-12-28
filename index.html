@@ -11,26 +11,41 @@ header{padding:20px max(16px,calc((100% - 1180px)/2));border-bottom:1px solid va
 main{max-width:1180px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap}
 button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:10px;cursor:pointer;font-weight:600}
-button.active,.primary{background:var(--gold);color:#171717;border-color:var(--gold)}button:hover{filter:brightness(1.08)}
+button.active,.primary{background:var(--gold);color:#171717;border-color:var(--gold)}button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 20px}.card,.panel{background:rgba(21,29,49,.96);border:1px solid var(--line);border-radius:16px;padding:16px}
 .metric{font-size:24px;font-weight:800;margin-top:7px}.muted{color:var(--muted);font-size:12px}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
 .layout{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}
 form{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}input,select,textarea{width:100%;background:#0d1527;color:var(--text);border:1px solid var(--line);padding:11px;border-radius:9px;font:inherit}textarea{min-height:70px;resize:vertical}.full{grid-column:1/-1}
 .hidden{display:none!important}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#26334d;color:var(--gold)}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{min-height:62px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#101a2d;font-size:12px}.day.booked{border-color:var(--gold);background:#302a20}.day .tiny{display:block;color:var(--gold);font-size:10px;margin-top:5px;overflow:hidden}
 .notice{padding:11px 13px;border:1px solid #6b5831;background:#2a251b;border-radius:10px;color:#f0d99d;font-size:13px;margin-bottom:14px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.small{padding:6px 9px;font-size:12px}
+#authPanel{max-width:460px;margin:8vh auto;padding:22px}.status{margin:10px 0;padding:10px;border-radius:9px;background:#18243a;color:var(--muted);font-size:13px}.status.error{color:#ffaaaa;background:#321e28}.status.ok{color:#a7f0c8}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}form{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:19px}}
 @media(max-width:420px){.metric{font-size:20px}.day{min-height:52px;padding:5px}}
-</style></head>
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+</head>
 <body>
-<header><div><div class="brand">START MAX <span>BUSINESS CONTROL</span></div><div class="sub">Мулк эгаси учун молиявий назорат тизими</div></div><div class="pill">LOCAL DEMO · 1.0</div></header>
-<main>
-<div class="top"><div><h1 id="pageTitle">Бошқарув панели</h1><div class="sub">Туйхона · Ресторан · Молия</div></div><nav class="tabs">
+<header><div><div class="brand">START MAX <span>BUSINESS CONTROL</span></div><div class="sub">Мулк эгаси учун молиявий назорат тизими</div></div><div class="row"><span class="pill" id="connectionPill">ОНЛАЙН БАЗА</span><button id="logoutBtn" class="small hidden">Чиқиш</button></div></header>
+
+<section id="authPanel" class="panel">
+  <h1>Тизимга кириш</h1><p class="muted">Фақат рухсат берилган эгаси аккаунти орқали кириш мумкин.</p>
+  <form id="loginForm">
+    <div class="full"><label>Email</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+    <div class="full"><label>Пароль</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+    <div class="full"><button class="primary" type="submit" id="loginBtn">Кириш</button></div>
+  </form>
+  <div id="authMessage" class="status">Supabase созламалари улангандан кейин аккаунтингиз билан киринг.</div>
+</section>
+
+<main id="appMain" class="hidden">
+<div class="top"><div><h1 id="pageTitle">Бошқарув панели</h1><div class="sub">Тўйхона · Ресторан · Молия</div></div><nav class="tabs">
 <button class="active" data-tab="dashboard">Бош саҳифа</button><button data-tab="calendar">Тўйхона календары</button><button data-tab="rent">Ресторан ижараси</button><button data-tab="finance">Тушум / харажат</button>
 </nav></div>
-<div class="notice">Демо версия: маълумотлар ушбу браузер қурилмасида сақланади. Онлайн синхронлаш, сервер ва Telegram ҳали уланмаган. Муҳим маълумотларни захира қилиб боринг.</div>
+<div class="notice">ОНЛАЙН ВЕРСИЯ: маълумотлар Supabase серверида сақланади. Интернет бўлмаса маълумот киритиш вақтинча ишламайди. Ҳар бир фойдаланувчи фақат ўз маълумотларини кўради.</div>
 <section id="dashboard">
 <div class="grid">
 <div class="card"><div class="muted">Жами тушум</div><div class="metric green" id="mIncome">0 сўм</div></div>
@@ -39,8 +54,8 @@ form{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}label{display:blo
 <div class="card"><div class="muted">Тўланмаган сумма</div><div class="metric" id="mDebt">0 сўм</div></div>
 </div>
 <div class="grid">
-<div class="card"><div class="muted">Туйхонада бронлар</div><div class="metric" id="mBookings">0</div></div>
-<div class="card"><div class="muted">Туйхона ижараси (ҳисобланган)</div><div class="metric" id="mHall">0 сўм</div></div>
+<div class="card"><div class="muted">Тўйхонада бронлар</div><div class="metric" id="mBookings">0</div></div>
+<div class="card"><div class="muted">Тўйхона ижараси (ҳисобланган)</div><div class="metric" id="mHall">0 сўм</div></div>
 <div class="card"><div class="muted">Ресторан ойлик ижараси</div><div class="metric">18 млн</div><div class="muted">сўм / ой</div></div>
 <div class="card"><div class="muted">Жорий ой</div><div class="metric" id="mMonth">—</div></div>
 </div>
@@ -48,17 +63,17 @@ form{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}label{display:blo
 </section>
 <section id="calendar" class="hidden">
 <div class="panel">
-<div class="row"><h2>Туйхона календар</h2><div class="actions"><button id="prevMonth" class="small">←</button><strong id="monthLabel"></strong><button id="nextMonth" class="small">→</button></div></div>
+<div class="row"><h2>Тўйхона календар</h2><div class="actions"><button id="prevMonth" class="small">←</button><strong id="monthLabel"></strong><button id="nextMonth" class="small">→</button></div></div>
 <div class="calendar" id="calendarGrid"></div>
 <p class="muted">Бир кунда фақат битта фаол тўй брон қилинади. Олдинги санага ҳам маълумот киритиш мумкин.</p>
 </div>
 <div class="panel" style="margin-top:14px"><h2>Янги брон киритиш</h2>
 <form id="bookingForm">
-<div><label>Мижоз Ф.И.Ш.</label><input id="customer" required value="Худайшукуров Сардор"></div>
-<div><label>Телефон</label><input id="phone" value="+998972214455"></div>
-<div><label>Тўй санаси</label><input id="eventDate" type="date" required value="2027-01-05"></div>
-<div><label>Ижара нархи (сўм)</label><input id="price" type="number" min="1" required value="7000000"></div>
-<div><label>Аванс (сўм)</label><input id="advance" type="number" min="0" required value="2000000"></div>
+<div><label>Мижоз Ф.И.Ш.</label><input id="customer" required></div>
+<div><label>Телефон</label><input id="phone"></div>
+<div><label>Тўй санаси</label><input id="eventDate" type="date" required></div>
+<div><label>Ижара нархи (сўм)</label><input id="price" type="number" min="1" required></div>
+<div><label>Аванс (сўм)</label><input id="advance" type="number" min="0" required value="0"></div>
 <div><label>Изоҳ</label><input id="notes" placeholder="Қўшимча маълумот"></div>
 <div class="full"><button class="primary" type="submit">Бронни сақлаш</button></div>
 </form></div>
@@ -75,7 +90,7 @@ form{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}label{display:blo
 <div class="panel"><h2>Пул тушуми ёки харажат киритиш</h2>
 <form id="financeForm">
 <div><label>Операция тури</label><select id="flowType"><option value="income">Тушум</option><option value="expense">Харажат</option></select></div>
-<div><label>Объект</label><select id="object"><option>Туйхона</option><option>Ресторан</option><option>Умумий</option></select></div>
+<div><label>Объект</label><select id="object"><option>Тўйхона</option><option>Ресторан</option><option>Умумий</option></select></div>
 <div><label>Сана</label><input id="flowDate" type="date" required></div>
 <div><label>Сумма (сўм)</label><input id="flowAmount" type="number" min="1" required></div>
 <div><label>Категория</label><input id="category" placeholder="Масалан: таъмирлаш, коммунал"></div>
@@ -87,43 +102,99 @@ form{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}label{display:blo
 </section>
 </main>
 <script>
-const KEY='startmax_business_control_v1';
-let db=JSON.parse(localStorage.getItem(KEY)||'{"bookings":[],"rent":[],"flows":[]}');
-let viewDate=new Date(2027,0,1);
-const fmt=n=>new Intl.NumberFormat('uz-UZ').format(Number(n)||0)+' сўм';
-const today=()=>new Date().toISOString().slice(0,10);
-document.getElementById('rentDate').value=today();document.getElementById('flowDate').value=today();
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function activeBookings(){return db.bookings.filter(b=>b.status!=='Бекор қилинган')}
+(() => {
+'use strict';
+const CFG = window.START_MAX_CONFIG || {};
+const clientReady = !!(window.supabase && CFG.url && CFG.publishableKey &&
+  !String(CFG.url).includes('YOUR_') && !String(CFG.publishableKey).includes('YOUR_'));
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('uz-UZ').format(Number(n)||0)+' сўм';
+const today = () => new Date().toISOString().slice(0,10);
+let sb=null, currentUser=null, db={bookings:[],rent:[],flows:[]}, viewDate=new Date();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(text, type='') { const el=$('authMessage'); el.textContent=text; el.className='status '+type; }
+function setPill(text){$('connectionPill').textContent=text;}
+function showApp(show){$('authPanel').classList.toggle('hidden',show);$('appMain').classList.toggle('hidden',!show);$('logoutBtn').classList.toggle('hidden',!show);}
+function table(rows,heads){if(!rows.length)return '<p class="muted">Ҳозирча маълумот йўқ.</p>';return '<div style="overflow:auto"><table><thead><tr>'+heads.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
+function activeBookings(){return db.bookings.filter(b=>b.status!=='Бекор қилинган');}
+function normalizeBooking(x){return {id:x.id,customer:x.customer,phone:x.phone||'',date:x.event_date,price:Number(x.price),advance:Number(x.advance),notes:x.notes||'',status:x.status||'Брон қилинган'};}
+function normalizeRent(x){return {id:x.id,date:x.payment_date,amount:Number(x.amount),note:x.note||''};}
+function normalizeFlow(x){return {id:x.id,type:x.type,object:x.object_name,date:x.transaction_date,amount:Number(x.amount),category:x.category||'',method:x.method||'',note:x.note||''};}
+async function loadData(){
+  const [b,r,f]=await Promise.all([
+    sb.from('smbc_bookings').select('*').order('event_date',{ascending:true}),
+    sb.from('smbc_rent_payments').select('*').order('payment_date',{ascending:false}),
+    sb.from('smbc_cash_transactions').select('*').order('transaction_date',{ascending:false})
+  ]);
+  const err=[b.error,r.error,f.error].find(Boolean); if(err) throw err;
+  db={bookings:(b.data||[]).map(normalizeBooking),rent:(r.data||[]).map(normalizeRent),flows:(f.data||[]).map(normalizeFlow)};
+  render();
+}
 function render(){
- const b=activeBookings(), income=db.flows.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0)+db.rent.reduce((s,x)=>s+x.amount,0)+db.bookings.reduce((s,x)=>s+x.advance,0);
+ const b=activeBookings(), income=db.flows.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0)+db.rent.reduce((s,x)=>s+x.amount,0)+db.bookings.filter(x=>x.status!=='Бекор қилинган').reduce((s,x)=>s+x.advance,0);
  const expenses=db.flows.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
  const debt=b.reduce((s,x)=>s+Math.max(0,x.price-x.advance),0);
- document.getElementById('mIncome').textContent=fmt(income);document.getElementById('mExpense').textContent=fmt(expenses);
- document.getElementById('mNet').textContent=fmt(income-expenses);document.getElementById('mDebt').textContent=fmt(debt);
- document.getElementById('mBookings').textContent=b.length;document.getElementById('mHall').textContent=fmt(b.reduce((s,x)=>s+x.price,0));
- document.getElementById('mMonth').textContent=new Intl.DateTimeFormat('uz-UZ',{month:'long',year:'numeric'}).format(new Date());
- document.getElementById('rentPaid').textContent=fmt(db.rent.reduce((s,x)=>s+x.amount,0));
- const rows=[...db.bookings.map(x=>({date:x.date,label:'Туйхона аванси — '+x.customer,amount:x.advance,type:'Тушум'})),...db.rent.map(x=>({date:x.date,label:'Ресторан ижараси',amount:x.amount,type:'Тушум'})),...db.flows.map(x=>({date:x.date,label:x.object+' — '+x.category,amount:x.amount,type:x.type==='income'?'Тушум':'Харажат'}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
- document.getElementById('recent').innerHTML=table(rows.map(x=>[x.date,x.label,x.type,fmt(x.amount)]),['Сана','Операция','Тури','Сумма']);
- document.getElementById('bookingList').innerHTML=table(db.bookings.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.customer,fmt(x.price),fmt(x.advance),fmt(Math.max(0,x.price-x.advance)),x.status,`<button class="small" onclick="cancelBooking('${x.id}')">Бекор қилиш</button>`]),['Сана','Мижоз','Ижара','Аванс','Қолдиқ','Ҳолат','Амал']);
- document.getElementById('rentList').innerHTML=table(db.rent.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>[x.date,fmt(x.amount),x.note||'—']),['Сана','Тўлов','Изоҳ']);
- document.getElementById('financeList').innerHTML=table(db.flows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>[x.date,x.type==='income'?'Тушум':'Харажат',x.object,x.category,fmt(x.amount)]),['Сана','Тури','Объект','Категория','Сумма']);
+ $('mIncome').textContent=fmt(income);$('mExpense').textContent=fmt(expenses);$('mNet').textContent=fmt(income-expenses);$('mDebt').textContent=fmt(debt);
+ $('mBookings').textContent=b.length;$('mHall').textContent=fmt(b.reduce((s,x)=>s+x.price,0));
+ $('mMonth').textContent=new Intl.DateTimeFormat('uz-UZ',{month:'long',year:'numeric'}).format(new Date());
+ $('rentPaid').textContent=fmt(db.rent.reduce((s,x)=>s+x.amount,0));
+ const rows=[...db.bookings.filter(x=>x.advance>0&&x.status!=='Бекор қилинган').map(x=>({date:x.date,label:'Тўйхона аванси — '+x.customer,amount:x.advance,type:'Тушум'})),...db.rent.map(x=>({date:x.date,label:'Ресторан ижараси',amount:x.amount,type:'Тушум'})),...db.flows.map(x=>({date:x.date,label:x.object+' — '+x.category,amount:x.amount,type:x.type==='income'?'Тушум':'Харажат'}))].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8);
+ $('recent').innerHTML=table(rows.map(x=>[esc(x.date),esc(x.label),esc(x.type),fmt(x.amount)]),['Сана','Операция','Тури','Сумма']);
+ $('bookingList').innerHTML=table(db.bookings.map(x=>[esc(x.date),esc(x.customer),fmt(x.price),fmt(x.advance),fmt(Math.max(0,x.price-x.advance)),esc(x.status),x.status==='Бекор қилинган'?'—':`<button class="small" data-cancel="${esc(x.id)}">Бекор қилиш</button>`]),['Сана','Мижоз','Ижара','Аванс','Қолдиқ','Ҳолат','Амал']);
+ $('rentList').innerHTML=table(db.rent.map(x=>[esc(x.date),fmt(x.amount),esc(x.note||'—')]),['Сана','Тўлов','Изоҳ']);
+ $('financeList').innerHTML=table(db.flows.map(x=>[esc(x.date),x.type==='income'?'Тушум':'Харажат',esc(x.object),esc(x.category),fmt(x.amount)]),['Сана','Тури','Объект','Категория','Сумма']);
  renderCalendar();
 }
-function table(rows,heads){if(!rows.length)return '<p class="muted">Ҳозирча маълумот йўқ.</p>';return '<div style="overflow:auto"><table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function renderCalendar(){
- const y=viewDate.getFullYear(),m=viewDate.getMonth();document.getElementById('monthLabel').textContent=new Intl.DateTimeFormat('uz-UZ',{month:'long',year:'numeric'}).format(viewDate);
- const first=new Date(y,m,1).getDay(),offset=(first+6)%7,days=new Date(y,m+1,0).getDate(),grid=document.getElementById('calendarGrid');
+ const y=viewDate.getFullYear(),m=viewDate.getMonth();$('monthLabel').textContent=new Intl.DateTimeFormat('uz-UZ',{month:'long',year:'numeric'}).format(viewDate);
+ const first=new Date(y,m,1).getDay(),offset=(first+6)%7,days=new Date(y,m+1,0).getDate(),grid=$('calendarGrid');
  const names=['Ду','Се','Чо','Па','Жу','Ша','Як'];grid.innerHTML=names.map(x=>'<div class="muted">'+x+'</div>').join('');
  for(let i=0;i<offset;i++)grid.innerHTML+='<div></div>';
- for(let d=1;d<=days;d++){const date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,book=db.bookings.find(x=>x.date===date&&x.status!=='Бекор қилинган');grid.innerHTML+=`<div class="day ${book?'booked':''}"><strong>${d}</strong>${book?`<span class="tiny">${book.customer}</span>`:''}</div>`}
+ for(let d=1;d<=days;d++){const date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,book=db.bookings.find(x=>x.date===date&&x.status!=='Бекор қилинган');grid.innerHTML+=`<div class="day ${book?'booked':''}"><strong>${d}</strong>${book?`<span class="tiny">${esc(book.customer)}</span>`:''}</div>`}
 }
-function cancelBooking(id){if(confirm('Бронни бекор қиласизми? Тўлов тарихи сақланади.')){const b=db.bookings.find(x=>x.id===id);if(b)b.status='Бекор қилинган';save()}}
-document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');['dashboard','calendar','rent','finance'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==btn.dataset.tab));document.getElementById('pageTitle').textContent=btn.textContent});
-document.getElementById('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};document.getElementById('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
-document.getElementById('bookingForm').onsubmit=e=>{e.preventDefault();const date=eventDate.value,price=Number(document.getElementById('price').value),advance=Number(document.getElementById('advance').value);if(db.bookings.some(x=>x.date===date&&x.status!=='Бекор қилинган'))return alert('Бу сана аллақачон банд!');if(advance>price)return alert('Аванс ижара нархидан кўп бўлиши мумкин эмас.');db.bookings.push({id:crypto.randomUUID(),customer:customer.value.trim(),phone:phone.value.trim(),date,price,advance,notes:notes.value,status:advance>0?'Аванс тўланган':'Брон кутилмоқда'});save();alert('Брон сақланди. Қолдиқ: '+fmt(price-advance));};
-document.getElementById('rentForm').onsubmit=e=>{e.preventDefault();db.rent.push({date:rentDate.value,amount:Number(rentAmount.value),note:rentNote.value});save();e.target.reset();rentDate.value=today();alert('Ресторан ижара тўлови қайд этилди.')};
-document.getElementById('financeForm').onsubmit=e=>{e.preventDefault();db.flows.push({type:flowType.value,object:object.value,date:flowDate.value,amount:Number(flowAmount.value),category:category.value,method:method.value,note:flowNote.value});save();e.target.reset();flowDate.value=today();alert('Операция сақланди.')};
-render();
-</script></body></html>
+async function withBusy(button, task){button.disabled=true;try{await task()}catch(e){alert('Хатолик: '+(e.message||e));}finally{button.disabled=false;}}
+async function cancelBooking(id){
+ if(!confirm('Бронни бекор қиласизми? Тўлов тарихи сақланади.'))return;
+ const {error}=await sb.from('smbc_bookings').update({status:'Бекор қилинган'}).eq('id',id);
+ if(error)throw error;await loadData();
+}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');['dashboard','calendar','rent','finance'].forEach(id=>$(id).classList.toggle('hidden',id!==btn.dataset.tab));$('pageTitle').textContent=btn.textContent});
+$('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
+$('bookingList').addEventListener('click',e=>{const btn=e.target.closest('[data-cancel]');if(btn)withBusy(btn,()=>cancelBooking(btn.dataset.cancel));});
+$('bookingForm').onsubmit=e=>withBusy(e.submitter,async()=>{
+ e.preventDefault();const date=$('eventDate').value,price=Number($('price').value),advance=Number($('advance').value);
+ if(advance>price)throw new Error('Аванс ижара нархидан кўп бўлиши мумкин эмас.');
+ const duplicate=db.bookings.some(x=>x.date===date&&x.status!=='Бекор қилинган');if(duplicate)throw new Error('Бу сана аллақачон банд!');
+ const payload={owner_id:currentUser.id,customer:$('customer').value.trim(),phone:$('phone').value.trim(),event_date:date,price,advance,notes:$('notes').value.trim(),status:advance>0?'Аванс тўланган':'Брон кутилмоқда'};
+ const {error}=await sb.from('smbc_bookings').insert(payload);if(error)throw error;e.target.reset();$('advance').value='0';await loadData();alert('Брон онлайн базага сақланди.');
+});
+$('rentForm').onsubmit=e=>withBusy(e.submitter,async()=>{
+ e.preventDefault();const payload={owner_id:currentUser.id,payment_date:$('rentDate').value,amount:Number($('rentAmount').value),note:$('rentNote').value.trim()};
+ const {error}=await sb.from('smbc_rent_payments').insert(payload);if(error)throw error;e.target.reset();$('rentDate').value=today();await loadData();alert('Ресторан ижара тўлови онлайн сақланди.');
+});
+$('financeForm').onsubmit=e=>withBusy(e.submitter,async()=>{
+ e.preventDefault();const payload={owner_id:currentUser.id,type:$('flowType').value,object_name:$('object').value,transaction_date:$('flowDate').value,amount:Number($('flowAmount').value),category:$('category').value.trim(),method:$('method').value,note:$('flowNote').value.trim()};
+ const {error}=await sb.from('smbc_cash_transactions').insert(payload);if(error)throw error;e.target.reset();$('flowDate').value=today();await loadData();alert('Молиявий операция онлайн сақланди.');
+});
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();if(!clientReady){message('config.js файлида Supabase URL ва Publishable key киритилмаган. README йўриқномасини кўринг.','error');return;}
+ $('loginBtn').disabled=true;
+ try{const {error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;message('Кириш муваффақиятли.','ok');}
+ catch(err){message('Киришда хатолик: '+err.message,'error');}
+ finally{$('loginBtn').disabled=false;}
+};
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();};
+async function start(){
+ $('rentDate').value=today();$('flowDate').value=today();
+ if(!window.supabase){setPill('КОНФИГУРАЦИЯ КЕРАК');message('Supabase кутубхонаси юкланмади. Интернетни текширинг.','error');return;}
+ if(!clientReady){setPill('СОЗЛАМА КЕРАК');message('Аввал config.js файлига Project URL ва Publishable key киритинг.','error');return;}
+ sb=window.supabase.createClient(CFG.url,CFG.publishableKey);
+ const {data:{session}}=await sb.auth.getSession();
+ sb.auth.onAuthStateChange((_event,session)=>{setTimeout(async()=>{if(session){currentUser=session.user;showApp(true);setPill('ОНЛАЙН · УЛАНГАН');try{await loadData()}catch(e){alert('Базани ўқишда хатолик: '+e.message)}}else{currentUser=null;db={bookings:[],rent:[],flows:[]};showApp(false);setPill('АККАУНТГА КИРИНГ')}},0)});
+ if(session){currentUser=session.user;showApp(true);setPill('ОНЛАЙН · УЛАНГАН');try{await loadData()}catch(e){alert('Базани ўқишда хатолик: '+e.message)}}
+ else{showApp(false);setPill('АККАУНТГА КИРИНГ');}
+}
+start();
+})();
+</script>
+</body></html>
